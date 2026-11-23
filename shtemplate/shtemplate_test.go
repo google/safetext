@@ -16,6 +16,7 @@ package shtemplate_test
 
 import (
 	"bytes"
+	"encoding/json"
 	"testing"
 
 	template "github.com/google/safetext/shtemplate"
@@ -606,6 +607,15 @@ fi`,
 			tmplText: "cat << EOF\n$(rm {{.X}})\nEOF\n",
 			replacements: map[any]any{
 				"X": "{-rf,}",
+			},
+			err: template.ErrShInjection,
+		},
+
+		// json.RawMessage []byte with a String method
+		{
+			tmplText: "cmd {{.X}}",
+			replacements: map[any]any{
+				"X": json.RawMessage("x; id"),
 			},
 			err: template.ErrShInjection,
 		},

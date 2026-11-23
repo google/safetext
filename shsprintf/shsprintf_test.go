@@ -15,6 +15,7 @@
 package shsprintf_test
 
 import (
+	"encoding/json"
 	"errors"
 	"strings"
 	"testing"
@@ -598,6 +599,32 @@ fi`,
 			format: `command %s`,
 			replacements: []any{
 				`$'\u002d\u002d'flag=value`,
+			},
+			err: shsprintf.ErrShInjection,
+		},
+
+		// Injection via byte and rune slices, which %s prints as strings.
+		{
+			format: `cmd %s`,
+			replacements: []any{
+				[]byte("x; id"),
+			},
+			err: shsprintf.ErrShInjection,
+		},
+
+		{
+			format: `cmd %c`,
+			replacements: []any{
+				[]rune("; id;"),
+			},
+			err: shsprintf.ErrShInjection,
+		},
+
+		// Named []byte type.
+		{
+			format: `cmd %s`,
+			replacements: []any{
+				json.RawMessage("x; id"),
 			},
 			err: shsprintf.ErrShInjection,
 		},

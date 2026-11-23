@@ -122,6 +122,10 @@ func DeepCopyMutateStrings(data any, mutateF func(string) string) any {
 			if value.IsNil() {
 				return data
 			}
+			if value.CanConvert(reflect.TypeFor[string]()) {
+				mutated := mutateF(value.Convert(reflect.TypeFor[string]()).String())
+				return reflect.ValueOf(mutated).Convert(valueType).Interface()
+			}
 			rc = reflect.MakeSlice(valueType, value.Len(), value.Len())
 		} else {
 			rc = reflect.New(valueType).Elem()

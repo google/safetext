@@ -122,6 +122,39 @@ func TestDeepCopyMutateStrings(t *testing.T) {
 				},
 			},
 		},
+		{
+			name:  "byte slice",
+			input: []byte("hello"),
+			want:  []byte("HELLO"),
+		},
+		{
+			name:  "rune slice",
+			input: []rune("hello"),
+			want:  []rune("HELLO"),
+		},
+		{
+			name:  "nested byte slice",
+			input: [][]byte{[]byte("foo"), []byte("bar")},
+			want:  [][]byte{[]byte("FOO"), []byte("BAR")},
+		},
+		{
+			name:  "map of byte slices",
+			input: map[string][]byte{"k": []byte("val")},
+			want:  map[string][]byte{"k": []byte("VAL")},
+		},
+		{
+			name: "struct with byte slice field",
+			input: struct {
+				Payload []byte
+			}{
+				Payload: []byte("secret"),
+			},
+			want: struct {
+				Payload []byte
+			}{
+				Payload: []byte("SECRET"),
+			},
+		},
 	}
 
 	for _, tc := range tests {
